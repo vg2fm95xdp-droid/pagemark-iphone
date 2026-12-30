@@ -242,9 +242,9 @@
   function getThemePreference() {
     try {
       const val = global.localStorage.getItem(THEME_STORAGE_KEY);
-      if (val === 'light' || val === 'dark' || val === 'system') return val;
+      if (val === 'light' || val === 'dark') return val;
     } catch {}
-    return 'system';
+    return 'dark';
   }
 
   function setThemePreference(pref) {
@@ -256,14 +256,10 @@
 
   function applyTheme(pref) {
     const root = global.document.documentElement;
-    if (pref === 'light' || pref === 'dark') {
-      root.setAttribute('data-theme', pref);
-      root.style.colorScheme = pref;
-    } else {
-      root.removeAttribute('data-theme');
-      root.style.colorScheme = 'light dark';
-    }
-    emit('theme', { theme: pref });
+    const mode = pref === 'light' ? 'light' : 'dark';
+    root.setAttribute('data-theme', mode);
+    root.style.colorScheme = mode;
+    emit('theme', { theme: mode });
   }
 
   /* ---- IndexedDB Recents ---- */

@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="PageMark is a fast, private, offline-ready PDF editor for iPhone with color highlighters, signatures, page reordering, text copy/paste, email sharing, and Word or Google Docs export.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="PageMark is a fast, private, offline-ready PDF editor for iPhone with color highlighters, signatures, text boxes, page reordering, text copy/paste, email sharing, and Word or Google Docs export.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PageMark">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#10141c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#141518">
   <title>PageMark — PDF Editor for iPhone</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" href="./favicon.ico">
@@ -26,11 +25,8 @@
     <div class="header-inner">
       <!-- Home left -->
       <div id="home-brand" class="brand">
-        <img src="./apple-touch-icon.png" alt="" class="brand-icon" width="38" height="38" decoding="async">
-        <div class="brand-copy">
-          <span class="brand-name">PageMark</span>
-          <span class="brand-sub">iPhone PDF Editor</span>
-        </div>
+        <img src="./apple-touch-icon.png" alt="" class="brand-icon" width="34" height="34" decoding="async">
+        <span class="brand-name">PageMark</span>
       </div>
 
       <!-- Editor left -->
@@ -50,14 +46,6 @@
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
           </svg>
-        </button>
-        <button id="btn-open-install" type="button" class="icon-btn header-pill-btn" aria-label="How to install on iPhone" title="Install on iPhone">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/>
-            <path d="m8 7 4-4 4 4"/>
-            <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
-          </svg>
-          <span class="hide-xs">Install</span>
         </button>
       </div>
 
@@ -86,20 +74,16 @@
     </div>
   </header>
 
-  <aside id="ios-install-banner" class="install-banner" hidden aria-label="iPhone install tip">
-    <p><strong>Add to Home Screen:</strong> tap <strong>Share</strong> in Safari, then choose <strong>Add to Home Screen</strong>.</p>
-    <div class="banner-actions">
-      <button id="btn-banner-help" type="button" class="link-btn">Steps</button>
-      <button id="btn-dismiss-banner" type="button" class="icon-btn" aria-label="Dismiss install tip">×</button>
-    </div>
-  </aside>
-
   <!-- HOME / LANDING VIEW -->
   <main id="home-view" class="home-view">
-    <section class="hero-card" id="drop-card">
-      <img src="./apple-touch-icon.png" alt="PageMark app icon" class="hero-icon" width="84" height="84" decoding="async">
-      <h1 class="hero-title">Edit, Sign &amp; Organize PDFs</h1>
-      <p class="hero-lead">Color highlighters, handwritten signatures, page reordering, text copy/paste, email sharing, and Word / Google Docs export — privately on your iPhone.</p>
+    <section class="hero-studio" id="drop-card">
+      <div class="hero-emblem">
+        <img src="./apple-touch-icon.png" alt="PageMark app icon" class="hero-icon" width="88" height="88" decoding="async">
+      </div>
+      <div class="hero-copy">
+        <h1 class="hero-title">PDF Studio</h1>
+        <p class="hero-lead">Highlight, sign, write, reorder pages, copy text, and convert to Word or Google Docs — privately on your device.</p>
+      </div>
 
       <div class="hero-cta-group">
         <button id="btn-open-pdf-home" type="button" class="btn-primary btn-lg">
@@ -112,40 +96,22 @@
           <span>Open PDF</span>
         </button>
 
-        <div class="hero-cta-row">
-          <button id="btn-open-photos-home" type="button" class="btn-secondary">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect width="18" height="18" x="3" y="3" rx="2"/>
-              <circle cx="9" cy="9" r="2"/>
-              <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
-            </svg>
-            <span>Photos to PDF</span>
-          </button>
-          <button id="btn-try-sample" type="button" class="btn-secondary">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v18M3 12h18"/>
-            </svg>
-            <span>Try Sample PDF</span>
-          </button>
-        </div>
+        <button id="btn-open-photos-home" type="button" class="btn-secondary btn-lg">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+          </svg>
+          <span>Photos to PDF</span>
+        </button>
       </div>
 
-      <p class="privacy-note">100% local on your device · Works offline · Zero uploads</p>
+      <p class="privacy-note">Offline · On-device · Zero uploads</p>
     </section>
 
     <section id="recents-section" class="recents-section" hidden>
       <h2 class="section-heading">Recent Documents</h2>
       <div id="recents-list" class="recents-list"></div>
-    </section>
-
-    <section class="feature-summary">
-      <h2 class="section-heading">Built for iPhone</h2>
-      <ul class="feature-list">
-        <li><strong>Color highlighters &amp; pen:</strong> smooth translucent markers, freehand ink, shapes, and eraser.</li>
-        <li><strong>Sign in seconds:</strong> draw or type your signature, save it for reuse, or stamp APPROVED with date.</li>
-        <li><strong>Organize pages cleanly:</strong> add blank/lined/photo pages, merge PDFs, delete, rotate, duplicate, or move Page 5 to 8 with automatic reflow.</li>
-        <li><strong>Copy &amp; convert:</strong> select text directly, copy clean paragraphs, or export editable <code>.docx</code> for Microsoft Word and Google Docs.</li>
-      </ul>
     </section>
   </main>
 

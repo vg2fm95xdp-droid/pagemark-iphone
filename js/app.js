@@ -69,41 +69,18 @@
   /* ---- Theme ---- */
   function updateThemeButton() {
     const pref = Store.getThemePreference();
-    const label = pref === 'dark' ? 'Dark' : pref === 'light' ? 'Light' : 'Auto';
+    const label = pref === 'light' ? 'Light' : 'Dark';
     els.btnTheme.setAttribute('aria-label', `Appearance: ${label}. Tap to switch.`);
     els.btnTheme.title = `Theme: ${label}`;
     els.btnTheme.dataset.themeState = pref;
   }
 
   function cycleTheme() {
-    const order = ['system', 'light', 'dark'];
     const cur = Store.getThemePreference();
-    const next = order[(order.indexOf(cur) + 1) % order.length];
+    const next = cur === 'dark' ? 'light' : 'dark';
     Store.setThemePreference(next);
     updateThemeButton();
-    announce(`Appearance set to ${next === 'system' ? 'Auto' : next}.`);
-  }
-
-  /* ---- Install Banner ---- */
-  function isIosSafari() {
-    const ua = navigator.userAgent || '';
-    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    return isIOS && !isStandalone;
-  }
-
-  function initInstallBanner() {
-    let dismissed = false;
-    try { dismissed = localStorage.getItem('pagemark_install_dismissed') === '1'; } catch {}
-    if (isIosSafari() && !dismissed) {
-      els.installBanner.hidden = false;
-    }
-    els.btnDismissBanner.addEventListener('click', () => {
-      els.installBanner.hidden = true;
-      try { localStorage.setItem('pagemark_install_dismissed', '1'); } catch {}
-    });
-    els.btnOpenInstall.addEventListener('click', () => els.dialogInstall.showModal());
-    els.btnBannerHelp.addEventListener('click', () => els.dialogInstall.showModal());
+    announce(`Appearance set to ${next}.`);
   }
 
   /* ---- Recent Documents (Home View) ---- */
@@ -565,15 +542,6 @@
       if (!files.length) return;
       await openImagesAsNewPdf(files);
     });
-    els.btnTrySample.addEventListener('click', async () => {
-      try {
-        setBusy(true, 'Generating 5-page sample PDF…');
-        const bytes = await Share.createSamplePdfBytes();
-        await openPdfFromBytes(bytes, 'Service-Agreement-Sample.pdf');
-      } finally {
-        setBusy(false);
-      }
-    });
 
     // Drag & drop PDF on Home screen
     els.homeView.addEventListener('dragover', (e) => {
@@ -944,16 +912,11 @@
       editorHeaderActions: $('#editor-header-actions'),
       docTitle: $('#doc-title'),
       btnTheme: $('#btn-theme'),
-      btnOpenInstall: $('#btn-open-install'),
-      installBanner: $('#ios-install-banner'),
-      btnBannerHelp: $('#btn-banner-help'),
-      btnDismissBanner: $('#btn-dismiss-banner'),
       dropCard: $('#drop-card'),
       inputOpenPdf: $('#input-open-pdf'),
       inputOpenImages: $('#input-open-images'),
       btnOpenPdfHome: $('#btn-open-pdf-home'),
       btnOpenPhotosHome: $('#btn-open-photos-home'),
-      btnTrySample: $('#btn-try-sample'),
       recentsSection: $('#recents-section'),
       recentsList: $('#recents-list'),
       btnBackHome: $('#btn-back-home'),
@@ -1044,7 +1007,6 @@
     updateThemeButton();
     setupSafariLightDismissFallback();
     setupDialogReturnReset();
-    initInstallBanner();
 
     Annotations.attach({
       drawCanvas: els.drawCanvas,
