@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="PageMark is a fast, private, offline-ready PDF editor for iPhone with color highlighters, signatures, page reordering, text copy/paste, email sharing, and Word or Google Docs export.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PageMark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10141c" media="(prefers-color-scheme: dark)">
+  <title>PageMark — PDF Editor for iPhone</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" href="./favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <input id="input-open-pdf" type="file" accept="application/pdf,.pdf" hidden>
+  <input id="input-open-images" type="file" accept="image/*" multiple hidden>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <!-- Home left -->
+      <div id="home-brand" class="brand">
+        <img src="./apple-touch-icon.png" alt="" class="brand-icon" width="38" height="38" decoding="async">
+        <div class="brand-copy">
+          <span class="brand-name">PageMark</span>
+          <span class="brand-sub">iPhone PDF Editor</span>
+        </div>
+      </div>
+
+      <!-- Editor left -->
+      <div id="editor-header-left" class="editor-head-left" hidden>
+        <button id="btn-back-home" type="button" class="icon-btn" aria-label="Back to documents" title="Documents">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </button>
+        <span id="doc-title" class="doc-title">Document</span>
+      </div>
+
+      <!-- Home right -->
+      <div id="home-header-actions" class="header-actions">
+        <button id="btn-theme" type="button" class="icon-btn" aria-label="Switch appearance" title="Theme">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <button id="btn-open-install" type="button" class="icon-btn header-pill-btn" aria-label="How to install on iPhone" title="Install on iPhone">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m8 7 4-4 4 4"/>
+            <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+          </svg>
+          <span class="hide-xs">Install</span>
+        </button>
+      </div>
+
+      <!-- Editor right -->
+      <div id="editor-header-actions" class="header-actions" hidden>
+        <button id="btn-undo" type="button" class="icon-btn" aria-label="Undo" aria-disabled="true" title="Undo">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14 4 9l5-5"/>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+          </svg>
+        </button>
+        <button id="btn-redo" type="button" class="icon-btn" aria-label="Redo" aria-disabled="true" title="Redo">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 14 5-5-5-5"/>
+            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
+          </svg>
+        </button>
+        <button id="btn-email-open" type="button" class="btn-primary btn-sm" aria-label="Email or share PDF">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+          <span>Send</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <aside id="ios-install-banner" class="install-banner" hidden aria-label="iPhone install tip">
+    <p><strong>Add to Home Screen:</strong> tap <strong>Share</strong> in Safari, then choose <strong>Add to Home Screen</strong>.</p>
+    <div class="banner-actions">
+      <button id="btn-banner-help" type="button" class="link-btn">Steps</button>
+      <button id="btn-dismiss-banner" type="button" class="icon-btn" aria-label="Dismiss install tip">×</button>
+    </div>
+  </aside>
+
+  <!-- HOME / LANDING VIEW -->
+  <main id="home-view" class="home-view">
+    <section class="hero-card" id="drop-card">
+      <img src="./apple-touch-icon.png" alt="PageMark app icon" class="hero-icon" width="84" height="84" decoding="async">
+      <h1 class="hero-title">Edit, Sign &amp; Organize PDFs</h1>
+      <p class="hero-lead">Color highlighters, handwritten signatures, page reordering, text copy/paste, email sharing, and Word / Google Docs export — privately on your iPhone.</p>
+
+      <div class="hero-cta-group">
+        <button id="btn-open-pdf-home" type="button" class="btn-primary btn-lg">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M12 18v-6"/>
+            <path d="m9 15 3-3 3 3"/>
+          </svg>
+          <span>Open PDF</span>
+        </button>
+
+        <div class="hero-cta-row">
+          <button id="btn-open-photos-home" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+            </svg>
+            <span>Photos to PDF</span>
+          </button>
+          <button id="btn-try-sample" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v18M3 12h18"/>
+            </svg>
+            <span>Try Sample PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="privacy-note">100% local on your device · Works offline · Zero uploads</p>
+    </section>
+
+    <section id="recents-section" class="recents-section" hidden>
+      <h2 class="section-heading">Recent Documents</h2>
+      <div id="recents-list" class="recents-list"></div>
+    </section>
+
+    <section class="feature-summary">
+      <h2 class="section-heading">Built for iPhone</h2>
+      <ul class="feature-list">
+        <li><strong>Color highlighters &amp; pen:</strong> smooth translucent markers, freehand ink, shapes, and eraser.</li>
+        <li><strong>Sign in seconds:</strong> draw or type your signature, save it for reuse, or stamp APPROVED with date.</li>
+        <li><strong>Organize pages cleanly:</strong> add blank/lined/photo pages, merge PDFs, delete, rotate, duplicate, or move Page 5 to 8 with automatic reflow.</li>
+        <li><strong>Copy &amp; convert:</strong> select text directly, copy clean paragraphs, or export editable <code>.docx</code> for Microsoft Word and Google Docs.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- EDITOR VIEW -->
+  <section id="editor-view" class="editor-view" hidden aria-label="PDF editor workspace">
+    <div id="canvas-viewport" class="canvas-viewport">
+      <div id="page-stage" class="page-stage" data-tool="select">
+        <canvas id="pdf-canvas" class="pdf-canvas"></canvas>
+        <canvas id="highlight-canvas" class="highlight-canvas"></canvas>
+        <div id="text-layer" class="text-layer"></div>
+        <canvas id="draw-canvas" class="draw-canvas"></canvas>
+        <div id="object-layer" class="object-layer"></div>
+        <span id="stage-bookmark" class="stage-bookmark" hidden></span>
+      </div>
+    </div>
+
+    <!-- Floating Text Selection Quick Bar -->
+    <div id="selection-bar" class="selection-bar" hidden aria-label="Text selection actions">
+      <button id="btn-sel-copy" type="button" class="sel-btn">Copy</button>
+      <span class="opt-divider" aria-hidden="true"></span>
+      <button type="button" class="sel-dot" data-hl-color="#ffe44d" style="background:#ffe44d" aria-label="Highlight yellow"></button>
+      <button type="button" class="sel-dot" data-hl-color="#5eead4" style="background:#5eead4" aria-label="Highlight green"></button>
+      <button type="button" class="sel-dot" data-hl-color="#60a5fa" style="background:#60a5fa" aria-label="Highlight blue"></button>
+      <button type="button" class="sel-dot" data-hl-color="#f472b6" style="background:#f472b6" aria-label="Highlight pink"></button>
+    </div>
+
+    <!-- Compact Page Navigation & Zoom Bar -->
+    <div class="nav-strip">
+      <div class="nav-group">
+        <button id="btn-prev-page" type="button" class="nav-btn" aria-label="Previous page">‹</button>
+        <button id="btn-page-counter" type="button" class="page-counter-btn" aria-label="Current page">1 / 1</button>
+        <button id="btn-next-page" type="button" class="nav-btn" aria-label="Next page">›</button>
+      </div>
+      <div class="nav-group">
+        <button id="btn-quick-bookmark" type="button" class="nav-btn" aria-label="Bookmark this page" title="Bookmark">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+        <button id="btn-zoom-out" type="button" class="nav-btn" aria-label="Zoom out">−</button>
+        <button id="btn-zoom-fit" type="button" class="zoom-label-btn" aria-label="Reset zoom to fit"><span id="zoom-label">100%</span></button>
+        <button id="btn-zoom-in" type="button" class="nav-btn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+
+    <!-- Contextual Tool Options Strip -->
+    <div id="tool-options-bar" class="tool-options-bar" hidden aria-label="Tool color and size options"></div>
+
+    <!-- Bottom Editing Toolbar -->
+    <div id="editor-toolbar" role="toolbar" aria-label="PDF editing tools" class="editor-toolbar" hidden>
+      <div role="group" aria-label="Drawing and selection tools" class="toolbar-group">
+        <button type="button" class="tool-btn" data-tool="select" aria-pressed="true" title="Select and copy text">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/>
+          </svg>
+          <span>Select</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="highlight" aria-pressed="false" title="Color highlighter">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 11-6 6v3h9l3-3"/>
+            <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+          </svg>
+          <span>Marker</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="pen" aria-pressed="false" title="Draw pen">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>Pen</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="shape" aria-pressed="false" title="Shapes and lines">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="12" height="12" x="3" y="3" rx="2"/>
+            <circle cx="17" cy="17" r="4"/>
+          </svg>
+          <span>Shape</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="text" aria-pressed="false" title="Add text note">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7V4h16v3"/>
+            <path d="M9 20h6"/>
+            <path d="M12 4v16"/>
+          </svg>
+          <span>Text</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="eraser" aria-pressed="false" title="Erase marks">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/>
+            <path d="M22 21H7"/>
+          </svg>
+          <span>Erase</span>
+        </button>
+      </div>
+
+      <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+      <div role="group" aria-label="Document actions" class="toolbar-group">
+        <button id="btn-tool-sign" type="button" class="tool-btn" title="Sign or stamp">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 20H4"/>
+            <path d="M4 16c2-5 4-9 6-9 2 0 1 7 3 7 1.5 0 2.5-3 4-3 1 0 2 1.5 3 2"/>
+          </svg>
+          <span>Sign</span>
+        </button>
+        <button id="btn-tool-pages" type="button" class="tool-btn" title="Organize pages">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="14" rx="1"/>
+            <rect width="7" height="7" x="3" y="14" rx="1"/>
+          </svg>
+          <span>Pages</span>
+        </button>
+        <button id="btn-tool-copy" type="button" class="tool-btn" title="Extract and copy text">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+          <span>Copy</span>
+        </button>
+        <button id="btn-tool-word" type="button" class="tool-btn" title="Export to Word or Google Docs">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13l1.5 5 2-4 2 4L15 13"/>
+          </svg>
+          <span>Word</span>
+        </button>
+        <button id="btn-more-actions" type="button" class="tool-btn" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" popovertarget="more-menu" title="More actions">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="1"/>
+            <circle cx="12" cy="12" r="1"/>
+            <circle cx="12" cy="19" r="1"/>
+          </svg>
+          <span>More</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- More Actions Popover Menu -->
+  <ul id="more-menu" popover class="popover-menu" aria-label="More PDF actions">
+    <li><button id="menu-search" type="button" class="menu-item">Search Text</button></li>
+    <li><button id="menu-add-pages" type="button" class="menu-item">Add / Merge Pages</button></li>
+    <li><button id="menu-bookmark" type="button" class="menu-item">Color Bookmark Page</button></li>
+    <li><button id="menu-rotate" type="button" class="menu-item">Rotate Page 90°</button></li>
+    <li><button id="menu-open-another" type="button" class="menu-item">Open Another PDF</button></li>
+    <li><button id="menu-install" type="button" class="menu-item">Install on iPhone</button></li>
+  </ul>
+
+  <!-- Signature Studio Dialog -->
+  <dialog id="dialog-signature" class="sheet-dialog" closedby="any" aria-labelledby="sig-title">
+    <div class="dialog-head">
+      <h1 id="sig-title">Signature &amp; Stamps</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+
+    <div class="segmented-tabs" role="tablist" aria-label="Signature mode">
+      <button type="button" role="tab" data-sig-tab="draw" aria-selected="true" class="seg-tab is-active">Draw</button>
+      <button type="button" role="tab" data-sig-tab="type" aria-selected="false" class="seg-tab">Type</button>
+      <button type="button" role="tab" data-sig-tab="stamps" aria-selected="false" class="seg-tab">Stamps</button>
+    </div>
+
+    <div data-sig-panel="draw" class="dialog-body">
+      <div class="sig-pad-wrap">
+        <canvas id="sig-canvas" class="sig-canvas" aria-label="Draw your signature here"></canvas>
+        <span class="sig-baseline" aria-hidden="true">Sign above the line</span>
+      </div>
+      <div class="sig-tools-row">
+        <div class="swatch-row" role="group" aria-label="Ink color">
+          <button type="button" class="color-swatch" data-sig-color="#111827" style="background:#111827" aria-label="Black ink" aria-pressed="true"></button>
+          <button type="button" class="color-swatch" data-sig-color="#1d4ed8" style="background:#1d4ed8" aria-label="Navy blue ink" aria-pressed="false"></button>
+          <button type="button" class="color-swatch" data-sig-color="#334155" style="background:#334155" aria-label="Charcoal ink" aria-pressed="false"></button>
+        </div>
+        <button id="btn-sig-clear" type="button" class="btn-secondary btn-sm">Clear</button>
+      </div>
+    </div>
+
+    <div data-sig-panel="type" class="dialog-body" hidden>
+      <label class="field-label" for="sig-type-input">Full name</label>
+      <input id="sig-type-input" type="text" class="text-input" placeholder="e.g. Jordan Rivera" autocomplete="name">
+      <div id="sig-type-styles" class="chip-row"></div>
+      <div id="sig-type-preview" class="sig-type-preview">Your Signature</div>
+    </div>
+
+    <div data-sig-panel="stamps" class="dialog-body" hidden>
+      <div id="sig-stamp-grid" class="stamp-grid"></div>
+    </div>
+
+    <div class="saved-sig-section">
+      <h2 class="mini-heading">Saved Signatures</h2>
+      <div id="sig-saved-list" class="saved-sig-list"></div>
+    </div>
+
+    <p id="sig-feedback" class="inline-error" aria-live="polite"></p>
+
+    <div class="dialog-foot">
+      <label id="sig-save-wrap" class="check-label">
+        <input id="sig-save-check" type="checkbox" checked>
+        <span>Save for reuse</span>
+      </label>
+      <button id="btn-sig-place" type="button" class="btn-primary">Place on Page</button>
+    </div>
+  </dialog>
+
+  <!-- Page Organizer Dialog -->
+  <dialog id="dialog-pages" class="sheet-dialog sheet-tall" closedby="any" aria-labelledby="pages-title">
+    <div class="dialog-head">
+      <div>
+        <h1 id="pages-title">Pages</h1>
+        <p id="pages-summary" class="muted-text head-sub">0 pages</p>
+      </div>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+
+    <div class="pages-toolbar">
+      <button id="btn-pages-add" type="button" class="btn-primary btn-sm">+ Add Pages</button>
+      <button id="btn-filter-bookmarks" type="button" class="chip-btn" aria-pressed="false">Bookmarks</button>
+      <button id="btn-toggle-extract" type="button" class="chip-btn" aria-pressed="false">Extract / Split</button>
+    </div>
+
+    <div id="pages-extract-bar" class="extract-bar" hidden>
+      <span id="extract-count-label">0 pages selected</span>
+      <button id="btn-export-selected" type="button" class="btn-primary btn-sm" disabled>Export PDF</button>
+    </div>
+
+    <div id="pages-grid" class="pages-grid"></div>
+  </dialog>
+
+  <!-- Move Page Reflow Dialog -->
+  <dialog id="dialog-move-page" class="sheet-dialog sheet-compact" closedby="any" aria-labelledby="move-title">
+    <div class="dialog-head">
+      <h1 id="move-title">Move Page</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <label class="field-label" for="move-target-input">Move to position</label>
+      <input id="move-target-input" type="number" class="text-input" min="1" value="1" inputmode="numeric">
+      <p class="field-hint">Or tap a destination position:</p>
+      <div id="move-position-grid" class="pos-grid"></div>
+      <p id="move-reflow-preview" class="reflow-preview"></p>
+    </div>
+    <div class="dialog-foot">
+      <form method="dialog"><button type="submit" class="btn-secondary">Cancel</button></form>
+      <button id="btn-move-confirm" type="button" class="btn-primary">Move Page</button>
+    </div>
+  </dialog>
+
+  <!-- Add Pages Dialog -->
+  <dialog id="dialog-add-pages" class="sheet-dialog" closedby="any" aria-labelledby="add-pages-title">
+    <div class="dialog-head">
+      <h1 id="add-pages-title">Add Pages</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <label class="field-label" for="add-position-select">Insert location</label>
+      <select id="add-position-select" class="text-input">
+        <option value="after">After current page</option>
+        <option value="before">Before current page</option>
+        <option value="end">At end of PDF</option>
+        <option value="start">At beginning of PDF</option>
+      </select>
+
+      <div class="add-source-card">
+        <h2 class="mini-heading">Paper Sheet</h2>
+        <div class="inline-fields">
+          <select id="add-paper-style" class="text-input" aria-label="Paper style">
+            <option value="blank">Blank</option>
+            <option value="lined">Lined</option>
+            <option value="grid">Grid</option>
+            <option value="dotted">Dotted</option>
+          </select>
+          <select id="add-paper-size" class="text-input" aria-label="Page size">
+            <option value="match">Match PDF</option>
+            <option value="letter">US Letter</option>
+            <option value="a4">A4</option>
+          </select>
+          <input id="add-paper-count" type="number" class="text-input count-input" min="1" max="10" value="1" aria-label="Number of pages" inputmode="numeric">
+        </div>
+        <button id="btn-add-paper" type="button" class="btn-primary btn-full">Add Paper Page(s)</button>
+      </div>
+
+      <div class="add-source-card">
+        <h2 class="mini-heading">Merge Another PDF</h2>
+        <input id="input-merge-pdf" type="file" accept="application/pdf,.pdf" multiple hidden>
+        <button id="btn-merge-pdf" type="button" class="btn-secondary btn-full">Choose PDF File(s)</button>
+      </div>
+
+      <div class="add-source-card">
+        <h2 class="mini-heading">Photos or Camera</h2>
+        <input id="input-add-photos" type="file" accept="image/*" multiple hidden>
+        <input id="input-add-camera" type="file" accept="image/*" capture="environment" hidden>
+        <div class="inline-fields">
+          <button id="btn-add-photos" type="button" class="btn-secondary btn-full">Photo Library</button>
+          <button id="btn-add-camera" type="button" class="btn-secondary btn-full">Take Photo</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Bookmark Dialog -->
+  <dialog id="dialog-bookmark" class="sheet-dialog sheet-compact" closedby="any" aria-labelledby="bm-title">
+    <div class="dialog-head">
+      <h1 id="bm-title">Bookmark Page</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <span class="field-label">Color marker tab</span>
+      <div id="bm-color-grid" class="bm-swatch-grid"></div>
+      <label class="field-label" for="bm-label-input">Short label (optional)</label>
+      <input id="bm-label-input" type="text" class="text-input" maxlength="24" placeholder="e.g. Sign here, Review">
+    </div>
+    <div class="dialog-foot">
+      <button id="btn-bm-remove" type="button" class="btn-danger-ghost" hidden>Remove</button>
+      <button id="btn-bm-save" type="button" class="btn-primary">Save Bookmark</button>
+    </div>
+  </dialog>
+
+  <!-- Text Note Dialog -->
+  <dialog id="dialog-text" class="sheet-dialog sheet-compact" closedby="any" aria-labelledby="text-modal-title">
+    <div class="dialog-head">
+      <h1 id="text-modal-title">Add Text Note</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <label class="field-label" for="text-note-input">Text</label>
+      <textarea id="text-note-input" class="text-input textarea-sm" rows="4" placeholder="Type your note…"></textarea>
+      <div class="inline-fields">
+        <label class="check-label">
+          <span>Color</span>
+          <input id="text-note-color" type="color" value="#111827">
+        </label>
+        <label class="check-label">
+          <input id="text-note-bg" type="checkbox" checked>
+          <span>Soft background</span>
+        </label>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <form method="dialog"><button type="submit" class="btn-secondary">Cancel</button></form>
+      <button id="btn-text-save" type="button" class="btn-primary">Save Note</button>
+    </div>
+  </dialog>
+
+  <!-- Search Dialog -->
+  <dialog id="dialog-search" class="sheet-dialog" closedby="any" aria-labelledby="search-title">
+    <div class="dialog-head">
+      <h1 id="search-title">Search PDF</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="inline-fields">
+        <input id="search-input" type="search" class="text-input" placeholder="Find word or phrase…">
+        <button id="btn-search-run" type="button" class="btn-primary btn-sm">Find</button>
+      </div>
+      <p id="search-count" class="muted-text"></p>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </dialog>
+
+  <!-- Copy / Extract Text Dialog -->
+  <dialog id="dialog-copy-text" class="sheet-dialog" closedby="any" aria-labelledby="copy-title">
+    <div class="dialog-head">
+      <h1 id="copy-title">Extract &amp; Copy Text</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="segmented-tabs">
+        <button id="btn-copy-scope-current" type="button" class="seg-tab" aria-pressed="true">Current Page</button>
+        <button id="btn-copy-scope-all" type="button" class="seg-tab" aria-pressed="false">All Pages</button>
+      </div>
+      <p id="copy-text-notice" class="info-callout" hidden></p>
+      <label class="visually-hidden" for="copy-text-output">Extracted PDF text</label>
+      <textarea id="copy-text-output" class="text-input textarea-tall" readonly></textarea>
+    </div>
+    <div class="dialog-foot foot-stack">
+      <button id="btn-copy-selected-or-all" type="button" class="btn-primary btn-full">Copy Text</button>
+      <button id="btn-copy-rich-from-text" type="button" class="btn-secondary btn-full">Copy Formatted for Word / Google Docs</button>
+    </div>
+  </dialog>
+
+  <!-- Word / Google Docs Export Dialog -->
+  <dialog id="dialog-word" class="sheet-dialog" closedby="any" aria-labelledby="word-title">
+    <div class="dialog-head">
+      <h1 id="word-title">Word &amp; Google Docs</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <fieldset class="radio-group">
+        <legend class="field-label">Conversion mode</legend>
+        <label class="radio-card">
+          <input type="radio" name="docx-mode" value="editable" checked>
+          <div>
+            <strong>Editable Text (.docx)</strong>
+            <p class="muted-text">Best for editing in Microsoft Word or Google Docs. Scanned pages are embedded automatically as images.</p>
+          </div>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="docx-mode" value="visual">
+          <div>
+            <strong>Exact Visual Pages (.docx)</strong>
+            <p class="muted-text">Preserves exact page layout, color highlights, and signatures inside Word.</p>
+          </div>
+        </label>
+      </fieldset>
+      <label class="check-label">
+        <input id="word-include-appendix" type="checkbox">
+        <span>Include extracted text below visual pages</span>
+      </label>
+
+      <div class="action-stack">
+        <button id="btn-word-share" type="button" class="btn-primary btn-full">Open / Share .docx (Word or Google Docs)</button>
+        <button id="btn-word-download" type="button" class="btn-secondary btn-full">Download .docx File</button>
+        <button id="btn-word-copy-docs" type="button" class="btn-secondary btn-full">Copy Formatted Text for Google Docs</button>
+        <a href="https://docs.google.com/document/create" target="_blank" rel="noopener noreferrer" class="btn-link-outline btn-full">Open New Google Doc ↗</a>
+      </div>
+      <p id="word-status" class="status-note" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <!-- Email / Share PDF Dialog -->
+  <dialog id="dialog-email" class="sheet-dialog" closedby="any" aria-labelledby="email-title">
+    <div class="dialog-head">
+      <h1 id="email-title">Email &amp; Share PDF</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <label class="field-label" for="email-filename">File name</label>
+      <input id="email-filename" type="text" class="text-input">
+
+      <label class="check-label">
+        <input id="email-flatten" type="checkbox" checked>
+        <span>Include all highlights, signatures &amp; edits</span>
+      </label>
+
+      <label class="field-label" for="email-to">To (optional)</label>
+      <input id="email-to" type="email" class="text-input" placeholder="recipient@example.com" autocomplete="email">
+
+      <label class="field-label" for="email-subject">Subject</label>
+      <input id="email-subject" type="text" class="text-input">
+
+      <label class="field-label" for="email-body">Message</label>
+      <textarea id="email-body" class="text-input textarea-sm" rows="3"></textarea>
+
+      <div class="action-stack">
+        <button id="btn-email-share" type="button" class="btn-primary btn-full">Email / Share PDF</button>
+        <div class="inline-fields">
+          <button id="btn-email-mailto" type="button" class="btn-secondary btn-full">Open Mail App</button>
+          <button id="btn-email-download" type="button" class="btn-secondary btn-full">Save PDF</button>
+        </div>
+      </div>
+      <p id="email-status" class="status-note" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <!-- iPhone Install Guide Dialog -->
+  <dialog id="dialog-install" class="sheet-dialog sheet-compact" closedby="any" aria-labelledby="install-title">
+    <div class="dialog-head">
+      <h1 id="install-title">Install on iPhone</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body install-steps">
+      <img src="./apple-touch-icon.png" alt="PageMark icon" width="72" height="72" class="install-preview-icon">
+      <ol>
+        <li>Open this page in <strong>Safari</strong> on your iPhone.</li>
+        <li>Tap the <strong>Share</strong> button (square with upward arrow).</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      </ol>
+      <p class="muted-text">PageMark launches full-screen with its custom icon and works offline even without cellular signal.</p>
+    </div>
+    <div class="dialog-foot">
+      <form method="dialog" class="btn-full"><button type="submit" class="btn-primary btn-full">Got it</button></form>
+    </div>
+  </dialog>
+
+  <!-- Toast & Screen-Reader Live Region (outside toolbars) -->
+  <div id="toast" class="toast" hidden>
+    <span id="toast-msg"></span>
+    <button id="toast-undo" type="button" class="toast-undo-btn" hidden>Undo</button>
+  </div>
+  <p id="live-status" role="status" class="visually-hidden"></p>
+
+  <!-- Busy Overlay -->
+  <div id="busy-overlay" class="busy-overlay" hidden aria-live="polite">
+    <div class="busy-card">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="busy-message">Working…</span>
+    </div>
+  </div>
+
+  <!-- Vendored Offline Libraries -->
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./vendor/pdf-lib.min.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="./js/store.js"></script>
+  <script src="./js/pdf-engine.js"></script>
+  <script src="./js/annotations.js"></script>
+  <script src="./js/signature.js"></script>
+  <script src="./js/pages.js"></script>
+  <script src="./js/docx-exporter.js"></script>
+  <script src="./js/share.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
