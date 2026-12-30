@@ -442,14 +442,22 @@
       <textarea id="text-note-input" class="text-input textarea-sm" rows="4" placeholder="Type your note…"></textarea>
       <div class="inline-fields">
         <label class="check-label">
+          <span>Size</span>
+          <select id="text-note-size" class="text-input" aria-label="Text size">
+            <option value="0.018">Small</option>
+            <option value="0.026" selected>Medium</option>
+            <option value="0.038">Large</option>
+          </select>
+        </label>
+        <label class="check-label">
           <span>Color</span>
           <input id="text-note-color" type="color" value="#111827">
         </label>
-        <label class="check-label">
-          <input id="text-note-bg" type="checkbox" checked>
-          <span>Soft background</span>
-        </label>
       </div>
+      <label class="check-label">
+        <input id="text-note-bg" type="checkbox" checked>
+        <span>Soft background</span>
+      </label>
     </div>
     <div class="dialog-foot">
       <form method="dialog"><button type="submit" class="btn-secondary">Cancel</button></form>

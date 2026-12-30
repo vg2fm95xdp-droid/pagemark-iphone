@@ -239,6 +239,7 @@
     els.editorView.hidden = true;
     els.editorToolbar.hidden = true;
     els.toolOptionsBar.hidden = true;
+    els.homeBrand.hidden = false;
     els.homeHeaderActions.hidden = false;
     els.editorHeaderLeft.hidden = true;
     els.editorHeaderActions.hidden = true;
@@ -251,6 +252,7 @@
     els.homeView.hidden = true;
     els.editorView.hidden = false;
     els.editorToolbar.hidden = false;
+    els.homeBrand.hidden = true;
     els.homeHeaderActions.hidden = true;
     els.editorHeaderLeft.hidden = false;
     els.editorHeaderActions.hidden = false;
@@ -453,6 +455,8 @@
     els.textNoteInput.value = isNew ? '' : (ann.text || '');
     els.textNoteColor.value = ann.color || Store.state.textColor;
     els.textNoteBg.checked = !!ann.bgColor;
+    const sz = ann.fontSizeNorm || Store.state.textSizeNorm || 0.026;
+    els.textNoteSize.value = sz <= 0.021 ? '0.018' : sz >= 0.032 ? '0.038' : '0.026';
     els.dialogText.showModal();
     requestAnimationFrame(() => els.textNoteInput.focus());
   }
@@ -505,10 +509,8 @@
   function openEmailDialog() {
     const base = Store.sanitizeBaseName(Store.state.docName);
     els.emailFilename.value = `${base}-edited.pdf`;
-    if (!els.emailSubject.value) els.emailSubject.value = `${base} (Edited PDF)`;
-    if (!els.emailBody.value) {
-      els.emailBody.value = `Hi,\n\nPlease find the updated PDF (${Store.state.pages.length} page${Store.state.pages.length === 1 ? '' : 's'}) attached.\n\nSent with PageMark`;
-    }
+    els.emailSubject.value = `${base} (Edited PDF)`;
+    els.emailBody.value = `Hi,\n\nPlease find the updated PDF (${Store.state.pages.length} page${Store.state.pages.length === 1 ? '' : 's'}) attached.\n\nSent with PageMark`;
     els.emailStatus.textContent = '';
     els.btnEmailShare.textContent = navigator.share ? 'Email / Share PDF' : 'Save & Share PDF';
     els.dialogEmail.showModal();
@@ -699,11 +701,14 @@
       }
       const color = els.textNoteColor.value;
       const bgColor = els.textNoteBg.checked ? '#fffef0' : null;
+      const fontSizeNorm = parseFloat(els.textNoteSize.value) || 0.026;
+      Store.state.textSizeNorm = fontSizeNorm;
       if (editingTextAnn) {
         Store.pushHistory('Edit text note');
         editingTextAnn.text = val;
         editingTextAnn.color = color;
         editingTextAnn.bgColor = bgColor;
+        editingTextAnn.fontSizeNorm = fontSizeNorm;
         PdfEngine.invalidateThumb(Store.getCurrentPage().id);
         Annotations.renderActiveLayers();
         scheduleSaveRecent();
@@ -712,6 +717,7 @@
         creatingTextAnn.text = val;
         creatingTextAnn.color = color;
         creatingTextAnn.bgColor = bgColor;
+        creatingTextAnn.fontSizeNorm = fontSizeNorm;
         Annotations.placeObjectOnCurrentPage(creatingTextAnn);
         syncToolUi();
         scheduleSaveRecent();
@@ -907,6 +913,7 @@
     els = {
       homeView: $('#home-view'),
       editorView: $('#editor-view'),
+      homeBrand: $('#home-brand'),
       homeHeaderActions: $('#home-header-actions'),
       editorHeaderLeft: $('#editor-header-left'),
       editorHeaderActions: $('#editor-header-actions'),
@@ -963,6 +970,7 @@
       dialogText: $('#dialog-text'),
       textModalTitle: $('#text-modal-title'),
       textNoteInput: $('#text-note-input'),
+      textNoteSize: $('#text-note-size'),
       textNoteColor: $('#text-note-color'),
       textNoteBg: $('#text-note-bg'),
       btnTextSave: $('#btn-text-save'),

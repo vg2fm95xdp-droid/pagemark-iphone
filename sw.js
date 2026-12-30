@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'pagemark-v2';
+const CACHE_NAME = 'pagemark-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

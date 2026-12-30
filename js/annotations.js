@@ -430,7 +430,9 @@
     if (!alreadySelected) {
       renderActiveLayers();
     }
-    ev.currentTarget.setPointerCapture?.(ev.pointerId);
+    try {
+      uiRefs.pageStage.setPointerCapture?.(ev.pointerId);
+    } catch {}
     ev.preventDefault();
   }
 

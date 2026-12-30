@@ -887,11 +887,13 @@
           if (totalRot === 0) {
             targetPage.drawPage(embedded, { x: 0, y: 0, width: ew, height: eh });
           } else if (totalRot === 90) {
-            targetPage.drawPage(embedded, { x: targetW, y: 0, width: ew, height: eh, rotate: degrees(90) });
+            // 90° clockwise = -90° in PDF CCW coordinates
+            targetPage.drawPage(embedded, { x: 0, y: targetH, width: ew, height: eh, rotate: degrees(-90) });
           } else if (totalRot === 180) {
             targetPage.drawPage(embedded, { x: targetW, y: targetH, width: ew, height: eh, rotate: degrees(180) });
           } else if (totalRot === 270) {
-            targetPage.drawPage(embedded, { x: 0, y: targetH, width: ew, height: eh, rotate: degrees(270) });
+            // 270° clockwise = +90° in PDF CCW coordinates
+            targetPage.drawPage(embedded, { x: targetW, y: 0, width: ew, height: eh, rotate: degrees(90) });
           }
         }
       } else if (pageRecord.kind === 'image') {
@@ -907,15 +909,44 @@
           const availW = targetW - pad * 2;
           const availH = targetH - pad * 2;
           const dims = embedded.scale(1);
-          const fit = Math.min(availW / dims.width, availH / dims.height);
+          const swapped = userRot === 90 || userRot === 270;
+          const fit = swapped
+            ? Math.min(availW / dims.height, availH / dims.width)
+            : Math.min(availW / dims.width, availH / dims.height);
           const dw = dims.width * fit;
           const dh = dims.height * fit;
-          targetPage.drawImage(embedded, {
-            x: (targetW - dw) / 2,
-            y: (targetH - dh) / 2,
-            width: dw,
-            height: dh
-          });
+          if (userRot === 0) {
+            targetPage.drawImage(embedded, {
+              x: (targetW - dw) / 2,
+              y: (targetH - dh) / 2,
+              width: dw,
+              height: dh
+            });
+          } else if (userRot === 90) {
+            targetPage.drawImage(embedded, {
+              x: (targetW - dh) / 2,
+              y: (targetH + dw) / 2,
+              width: dw,
+              height: dh,
+              rotate: degrees(-90)
+            });
+          } else if (userRot === 180) {
+            targetPage.drawImage(embedded, {
+              x: (targetW + dw) / 2,
+              y: (targetH + dh) / 2,
+              width: dw,
+              height: dh,
+              rotate: degrees(180)
+            });
+          } else if (userRot === 270) {
+            targetPage.drawImage(embedded, {
+              x: (targetW + dh) / 2,
+              y: (targetH - dw) / 2,
+              width: dw,
+              height: dh,
+              rotate: degrees(90)
+            });
+          }
         }
       } else {
         targetPage = outDoc.addPage([targetW, targetH]);
