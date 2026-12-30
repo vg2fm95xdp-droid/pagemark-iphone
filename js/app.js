@@ -8,6 +8,7 @@
   const Signature = global.PageMarkSignature;
   const Pages = global.PageMarkPages;
   const Docx = global.PageMarkDocx;
+  const DocImporter = global.PageMarkDocImporter;
   const Share = global.PageMarkShare;
 
   const $ = (sel) => document.querySelector(sel);
@@ -532,6 +533,15 @@
     // Home file pickers
     els.btnOpenPdfHome.addEventListener('click', () => els.inputOpenPdf.click());
     els.btnOpenPhotosHome.addEventListener('click', () => els.inputOpenImages.click());
+    els.btnWordToPdf.addEventListener('click', () => els.inputOpenWord.click());
+    els.btnGdocsToPdf.addEventListener('click', () => {
+      els.gdocsImportStatus.textContent = '';
+      els.gdocsPasteBox.innerHTML = '';
+      els.gdocsUrlInput.value = '';
+      updateGdocsExportLink();
+      els.dialogGdocsImport.showModal();
+    });
+
     els.inputOpenPdf.addEventListener('change', async () => {
       const f = els.inputOpenPdf.files[0];
       els.inputOpenPdf.value = '';
@@ -544,8 +554,79 @@
       if (!files.length) return;
       await openImagesAsNewPdf(files);
     });
+    els.inputOpenWord.addEventListener('change', async () => {
+      const f = els.inputOpenWord.files[0];
+      els.inputOpenWord.value = '';
+      if (!f) return;
+      await convertAndOpenDocFile(f);
+    });
+    els.btnGdocsPickFile.addEventListener('click', () => els.inputOpenGdocsFile.click());
+    els.inputOpenGdocsFile.addEventListener('change', async () => {
+      const f = els.inputOpenGdocsFile.files[0];
+      els.inputOpenGdocsFile.value = '';
+      if (!f) return;
+      els.dialogGdocsImport.close();
+      await convertAndOpenDocFile(f);
+    });
 
-    // Drag & drop PDF on Home screen
+    els.btnGdocsConvertPaste.addEventListener('click', async () => {
+      const textCheck = (els.gdocsPasteBox.textContent || '').trim();
+      if (!textCheck) {
+        els.gdocsImportStatus.textContent = 'Paste content from Google Docs first.';
+        els.gdocsPasteBox.focus();
+        return;
+      }
+      try {
+        setBusy(true, 'Converting Google Docs content to PDF…');
+        const title = Store.sanitizeBaseName(els.gdocsTitleInput.value || 'Google-Doc');
+        const pdfBytes = await DocImporter.convertElementToPdfBytes(els.gdocsPasteBox, title);
+        els.dialogGdocsImport.close();
+        await openPdfFromBytes(pdfBytes, `${title}.pdf`);
+      } catch (err) {
+        els.gdocsImportStatus.textContent = `Conversion failed: ${err.message}`;
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    function updateGdocsExportLink() {
+      const docId = DocImporter.extractGoogleDocId(els.gdocsUrlInput.value);
+      if (docId) {
+        els.btnGdocsOpenExport.href = `https://docs.google.com/document/d/${docId}/export?format=pdf`;
+        els.btnGdocsOpenExport.classList.remove('is-disabled');
+        els.btnGdocsOpenExport.setAttribute('aria-disabled', 'false');
+        els.gdocsImportStatus.textContent = 'Tap “Download PDF from Google Docs”, then open the saved PDF in PageMark.';
+      } else {
+        els.btnGdocsOpenExport.href = '#';
+        els.btnGdocsOpenExport.classList.add('is-disabled');
+        els.btnGdocsOpenExport.setAttribute('aria-disabled', 'true');
+      }
+    }
+    els.gdocsUrlInput.addEventListener('input', updateGdocsExportLink);
+
+    async function convertAndOpenDocFile(file) {
+      try {
+        const lower = file.name.toLowerCase();
+        setBusy(true, `Converting ${file.name} to PDF…`);
+        const baseName = file.name.replace(/\.(docx|html|htm|txt)$/i, '') || 'Document';
+        let pdfBytes;
+        if (lower.endsWith('.docx')) {
+          pdfBytes = await DocImporter.convertDocxBytesToPdfBytes(await file.arrayBuffer(), baseName);
+        } else if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+          pdfBytes = await DocImporter.convertHtmlStringToPdfBytes(await file.text(), baseName);
+        } else {
+          pdfBytes = await DocImporter.convertPlainTextToPdfBytes(await file.text(), baseName);
+        }
+        await openPdfFromBytes(pdfBytes, `${baseName}.pdf`);
+      } catch (err) {
+        console.error(err);
+        announce(`Could not convert file: ${err.message || 'Unsupported format'}`);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // Drag & drop PDF, Word, or Images on Home screen
     els.homeView.addEventListener('dragover', (e) => {
       e.preventDefault();
       els.dropCard.classList.add('is-drag-over');
@@ -558,6 +639,8 @@
       if (!file) return;
       if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
         await openPdfFromBytes(new Uint8Array(await file.arrayBuffer()), file.name);
+      } else if (/\.(docx|html|htm|txt)$/i.test(file.name)) {
+        await convertAndOpenDocFile(file);
       } else if (file.type.startsWith('image/')) {
         await openImagesAsNewPdf(Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/')));
       }
@@ -922,8 +1005,20 @@
       dropCard: $('#drop-card'),
       inputOpenPdf: $('#input-open-pdf'),
       inputOpenImages: $('#input-open-images'),
+      inputOpenWord: $('#input-open-word'),
+      inputOpenGdocsFile: $('#input-open-gdocs-file'),
       btnOpenPdfHome: $('#btn-open-pdf-home'),
       btnOpenPhotosHome: $('#btn-open-photos-home'),
+      btnWordToPdf: $('#btn-word-to-pdf'),
+      btnGdocsToPdf: $('#btn-gdocs-to-pdf'),
+      dialogGdocsImport: $('#dialog-gdocs-import'),
+      gdocsTitleInput: $('#gdocs-title-input'),
+      gdocsPasteBox: $('#gdocs-paste-box'),
+      btnGdocsConvertPaste: $('#btn-gdocs-convert-paste'),
+      btnGdocsPickFile: $('#btn-gdocs-pick-file'),
+      gdocsUrlInput: $('#gdocs-url-input'),
+      btnGdocsOpenExport: $('#btn-gdocs-open-export'),
+      gdocsImportStatus: $('#gdocs-import-status'),
       recentsSection: $('#recents-section'),
       recentsList: $('#recents-list'),
       btnBackHome: $('#btn-back-home'),

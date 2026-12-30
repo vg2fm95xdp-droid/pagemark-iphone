@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'pagemark-v3';
+const CACHE_NAME = 'pagemark-v4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const PRECACHE_ASSETS = [
   './js/signature.js',
   './js/pages.js',
   './js/docx-exporter.js',
+  './js/doc-importer.js',
   './js/share.js',
   './js/app.js',
   './vendor/pdf.min.js',

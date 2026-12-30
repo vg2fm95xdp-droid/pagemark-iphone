@@ -20,6 +20,8 @@
 <body>
   <input id="input-open-pdf" type="file" accept="application/pdf,.pdf" hidden>
   <input id="input-open-images" type="file" accept="image/*" multiple hidden>
+  <input id="input-open-word" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <input id="input-open-gdocs-file" type="file" accept=".docx,.html,.htm,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/html,text/plain" hidden>
 
   <header class="app-header">
     <div class="header-inner">
@@ -103,6 +105,25 @@
             <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
           </svg>
           <span>Photos to PDF</span>
+        </button>
+
+        <button id="btn-word-to-pdf" type="button" class="btn-secondary btn-lg">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13l1.5 5 2-4 2 4L15 13"/>
+          </svg>
+          <span>Word to PDF</span>
+        </button>
+
+        <button id="btn-gdocs-to-pdf" type="button" class="btn-secondary btn-lg">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13h8"/>
+            <path d="M8 17h5"/>
+          </svg>
+          <span>Google Docs to PDF</span>
         </button>
       </div>
 
@@ -596,6 +617,36 @@
     </div>
   </dialog>
 
+  <!-- Google Docs to PDF Dialog -->
+  <dialog id="dialog-gdocs-import" class="sheet-dialog" closedby="any" aria-labelledby="gdocs-import-title">
+    <div class="dialog-head">
+      <h1 id="gdocs-import-title">Google Docs to PDF</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close">×</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="add-source-card">
+        <h2 class="mini-heading">1. Paste from Google Docs</h2>
+        <label class="field-label" for="gdocs-title-input">Document name</label>
+        <input id="gdocs-title-input" type="text" class="text-input" placeholder="Google-Doc" value="Google-Doc">
+        <div id="gdocs-paste-box" class="text-input gdocs-paste-box" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Paste content from Google Docs" data-placeholder="Copy your document in Google Docs and paste it here…"></div>
+        <button id="btn-gdocs-convert-paste" type="button" class="btn-primary btn-full">Convert Pasted Doc to PDF</button>
+      </div>
+
+      <div class="add-source-card">
+        <h2 class="mini-heading">2. Import Saved Google Docs File</h2>
+        <p class="muted-text">Choose a <code>.docx</code>, <code>.html</code>, or <code>.txt</code> file saved from Google Docs or Drive.</p>
+        <button id="btn-gdocs-pick-file" type="button" class="btn-secondary btn-full">Choose File (.docx / .html / .txt)</button>
+      </div>
+
+      <div class="add-source-card">
+        <h2 class="mini-heading">3. Google Docs Link</h2>
+        <input id="gdocs-url-input" type="url" class="text-input" placeholder="https://docs.google.com/document/d/…">
+        <a id="btn-gdocs-open-export" href="#" target="_blank" rel="noopener noreferrer" class="btn-link-outline btn-full is-disabled" aria-disabled="true">Download PDF from Google Docs ↗</a>
+      </div>
+      <p id="gdocs-import-status" class="status-note" aria-live="polite"></p>
+    </div>
+  </dialog>
+
   <!-- Toast & Screen-Reader Live Region (outside toolbars) -->
   <div id="toast" class="toast" hidden>
     <span id="toast-msg"></span>
@@ -623,6 +674,7 @@
   <script src="./js/signature.js"></script>
   <script src="./js/pages.js"></script>
   <script src="./js/docx-exporter.js"></script>
+  <script src="./js/doc-importer.js"></script>
   <script src="./js/share.js"></script>
   <script src="./js/app.js"></script>
 </body>

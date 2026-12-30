@@ -1748,6 +1748,26 @@ dialog::backdrop {
   to { transform: rotate(360deg); }
 }
 
+.gdocs-paste-box {
+  min-height: 112px;
+  max-height: 220px;
+  overflow-y: auto;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.gdocs-paste-box:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.btn-link-outline.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
 @media (max-width: 420px) {
   .hide-xs {
     display: none;
